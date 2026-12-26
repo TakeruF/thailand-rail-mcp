@@ -7,7 +7,7 @@ const { metafile } = await build({
   bundle: true,
   platform: 'node',
   format: 'esm',
-  target: 'node22',
+  target: 'node20',
   banner: {
     js: "import {createRequire as _createRequire} from 'node:module';const require=_createRequire(import.meta.url);",
   },

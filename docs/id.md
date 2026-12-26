@@ -9,7 +9,9 @@ npm ci
 npm run build
 ```
 
-## v0.3.0 · search_round_trips
+Mendukung stdio dan Streamable HTTP. Gunakan `/mcp?lang=id` untuk bahasa Indonesia. [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+
+## search_round_trips
 
 Bandingkan perjalanan langsung pulang pergi berdasarkan lama singgah, termasuk perjalanan lokal. Gunakan returnDate jika pulang pada hari lain. homeBy membatasi waktu tiba kembali di stasiun asal. Perintah berikut hanya memeriksa CSV tanpa mengganti jadwal.
 

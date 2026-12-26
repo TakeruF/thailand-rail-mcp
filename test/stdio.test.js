@@ -1,10 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Client } from '@modelcontextprotocol/sdk/client/index.js'
-import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
+import { Client } from '@modelcontextprotocol/client'
+import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import { readFileSync } from 'node:fs'
 
-const thai = JSON.parse(readFileSync('package.json')).name === 'thailand-rail-mcp'
+const pkg = JSON.parse(readFileSync('package.json'))
+const thai = pkg.name === 'thailand-rail-mcp'
 test(
   'SDK initializes, lists localized tools, validates input and calls over stdio',
   { timeout: 12000 },
@@ -46,7 +47,10 @@ const locales = thai
   : ['zh-CN', 'zh-HK', 'en', 'ja', 'ko-KR']
 for (const locale of locales)
   test('localized MCP tools ' + locale, { timeout: 12000 }, async () => {
-    const client = new Client({ name: 'locale', version: '1' })
+    const client = new Client(
+      { name: 'locale', version: '1' },
+      { versionNegotiation: { mode: 'auto' } },
+    )
     const transport = new StdioClientTransport({
       command: process.execPath,
       args: [process.env.SERVER_ENTRY || 'src/server.js'],
@@ -54,7 +58,8 @@ for (const locale of locales)
     })
     try {
       await client.connect(transport)
-      assert.equal(client.getServerVersion().version, '0.3.0')
+      assert.equal(client.getProtocolEra(), 'modern')
+      assert.equal(client.getServerVersion().version, pkg.version)
       const tools = (await client.listTools()).tools
       for (const tool of tools) {
         assert.ok(tool.description?.length)
@@ -81,7 +86,9 @@ for (const locale of locales)
       )
       assert.ok(!added.isError, JSON.stringify(added.content))
       assert.equal(
-        thai ? added.structuredContent.results[0].stayMinutes : added.structuredContent.routes.length,
+        thai
+          ? added.structuredContent.results[0].stayMinutes
+          : added.structuredContent.routes.length,
         thai ? 433 : 3,
       )
       if (locale === 'ko-KR') assert.match(data.note, /[가-힣]/u)

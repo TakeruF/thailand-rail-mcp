@@ -9,7 +9,9 @@ npm ci
 npm run build
 ```
 
-## v0.3.0 · search_round_trips
+Hỗ trợ stdio và Streamable HTTP. Dùng `/mcp?lang=vi` để chọn tiếng Việt. [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+
+## search_round_trips
 
 So sánh các chuyến khứ hồi đi thẳng theo thời gian lưu lại, kể cả thời gian di chuyển tại địa phương. Dùng returnDate nếu về ngày khác. homeBy là giờ muộn nhất để về đến ga ban đầu. Lệnh sau chỉ kiểm tra tệp CSV và không thay thế lịch tàu.
 

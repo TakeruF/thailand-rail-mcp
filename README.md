@@ -6,7 +6,7 @@ Search multilingual station names, compare direct trains and inspect overnight j
 
 ## Quick start
 
-This version runs locally over stdio. It has no remote HTTP endpoint. Run these commands from the project root with Node.js 22 or later.
+For local stdio, run these commands from the project root with Node.js 22 or later.
 
 ```sh
 npm ci
@@ -16,7 +16,33 @@ node config.mjs en
 
 Merge the printed entry into your client's `mcpServers`. The client starts `node dist/server.mjs`. Use `MCP_LANG` for tool descriptions and default replies, or `lang` for individual requests. The default is Thai. The example selects English.
 
-## v0.3.0 · search_round_trips
+## v0.4.0 · Streamable HTTP
+
+The same six tools work over stdio and at `/mcp`. SDK 2.5.0 supports both MCP 2026-07-28 discovery and the 2025-11-25 initialization handshake. Each HTTP request is independent. Use `/mcp?lang=en` to get English tool descriptions and replies. The default is Thai. A tool's `lang` argument overrides the reply language for that call.
+
+### Deploy to EdgeOne
+
+1. Import the repository into EdgeOne Makers from the root of `main`. Choose acceleration outside mainland China. The build uses `edgeone.json`, with static files in `public` and the Cloud Function in Singapore (`ap-singapore`). On a Free plan, remove `cloudFunctions.overseasRegions` to use the same default region.
+2. Set a unique random `MCP_TOKEN` in the function runtime environment. Use at least 32 characters without whitespace. Generate it with `openssl rand -hex 32` and store it in a secret manager. Keep it out of URLs and source control. Set `MCP_LANG` if needed. Leave `SRT_CSV` unset to use the included timetable.
+3. After deployment, connect a Streamable HTTP client to `https://your-domain/mcp` with `Authorization: Bearer <token>`. The client must support custom headers. The server uses a static bearer token and has no OAuth login.
+
+Missing configuration returns 503. Invalid credentials return 401. To offer anonymous access, configure rate limits at the edge first, remove the token and explicitly set `MCP_PUBLIC=true`. Requests are limited to 64 KiB. If an Origin header is present, it must match the endpoint's origin. Disable caching for `/mcp`.
+
+### Test calls
+
+```sh
+npm run check
+```
+
+This builds the project, runs the test suite, starts a temporary authenticated loopback server and exercises all six tools with the bundled timetable. To test a deployment, set the matching token in your shell environment and substitute your own endpoint below.
+
+```sh
+MCP_URL=https://example.org/mcp npm run smoke
+```
+
+Use `npm run http` to keep a local server running at `http://127.0.0.1:8787/mcp`. The same access settings apply. When upgrading the SDK, update the client and server together, rerun `npm run check` and verify the negotiated protocol. Run `node check-timetable.mjs --official` separately to inspect the upstream CSV without activating it.
+
+## search_round_trips
 
 Find direct round trips with a minimum stay at the destination. The default is a day trip. Use returnDate for another day. homeBy limits arrival back at the starting station on that date. Stay includes local travel. The optional check below inspects an operator CSV without installing it. Convert Windows-874 input to UTF-8 before setting SRT_CSV. File structure alone cannot establish valid passenger service.
 

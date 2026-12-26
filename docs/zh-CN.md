@@ -9,7 +9,9 @@ npm ci
 npm run build
 ```
 
-## v0.3.0 · search_round_trips
+支持 stdio 和 Streamable HTTP。使用 `/mcp?lang=zh-CN` 即可切换至简体中文。 [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+
+## search_round_trips
 
 按目的地停留时间比较直达往返。默认当天，returnDate 可指定返程日期。homeBy 为回到出发站的最晚时间。停留时间包含当地交通。下方命令仅检查 CSV 格式，不会替换时刻表。
 

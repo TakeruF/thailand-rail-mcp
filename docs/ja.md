@@ -9,7 +9,9 @@ npm ci
 npm run build
 ```
 
-## v0.3.0 · search_round_trips
+stdio と Streamable HTTP に対応しています。日本語で接続する場合は `/mcp?lang=ja` を指定してください。 [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+
+## search_round_trips
 
 直通列車の往復を現地滞在時間の長い順に比較します。既定は日帰りで、returnDate で復路の日付を変更できます。homeBy は出発駅に戻る期限です。滞在時間は現地の移動を含みます。下記コマンドは公式CSVの読み込み可否を検査するだけで、時刻表を置き換えません。SRT_CSV に指定するファイルは UTF-8 にしてください。
 

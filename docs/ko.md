@@ -9,7 +9,9 @@ npm ci
 npm run build
 ```
 
-## v0.3.0 · search_round_trips
+stdio 및 Streamable HTTP를 지원합니다. 한국어로 연결하려면 `/mcp?lang=ko`를 사용하세요. [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+
+## search_round_trips
 
 직통 왕복 열차를 체류 시간이 긴 순으로 비교합니다. 기본값은 당일 왕복이며 returnDate로 돌아오는 날짜를 정할 수 있습니다. homeBy는 출발역으로 돌아올 시한입니다. 체류 시간에는 현지 이동도 포함됩니다. 아래 명령은 CSV를 검사하며 시간표를 교체하지 않습니다.
 
