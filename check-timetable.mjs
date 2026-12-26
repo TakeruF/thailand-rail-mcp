@@ -1,6 +1,6 @@
 // Operator-only import check. Never changes the active timetable or saves a download.
 import { readFile } from 'node:fs/promises'
-import { parseCsv, catalog } from './src/csv.js'
+import { parseCsv, auditCsv, catalog } from './src/csv.js'
 import { pathToFileURL } from 'node:url'
 const source =
   'https://gdc.railway.co.th/dataset/9a71a793-ff5f-4b9a-9950-cdafba84eee6/resource/da06de08-1c8d-4ecd-88f1-67652f65cb95/download/s30_.csv'
@@ -17,7 +17,18 @@ export function inspect(bytes) {
     text = new TextDecoder(encoding, { fatal: true }).decode(bytes)
   }
   if (/^\s*</.test(text)) throw Error('Received HTML/XML instead of a CSV')
-  const { services, labels } = parseCsv(text)
+  let parsed
+  try {
+    parsed = parseCsv(text)
+  } catch (error) {
+    try {
+      error.audit = auditCsv(text)
+    } catch {
+      // Keep the original format error for data without the required columns.
+    }
+    throw error
+  }
+  const { services, labels } = parsed
   const unusual = services.filter((t) => t.stops.at(-1).arrivalDay > 1).length
   return {
     readable: true,
@@ -68,6 +79,7 @@ export async function inspectOfficial(request = fetch) {
         stage: 'validation',
         bytes: bytes.length,
         error: e.message.slice(0, 120),
+        audit: e.audit,
       })
     }
   }
@@ -82,7 +94,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(JSON.stringify(report, null, 2))
     if (!report.readable) process.exitCode = 1
   } catch (e) {
-    console.error(JSON.stringify({ error: e.cause?.code || e.message, catalog, activated: false }))
+    console.error(
+      JSON.stringify({
+        error: e.cause?.code || e.message,
+        audit: e.audit,
+        catalog,
+        activated: false,
+      }),
+    )
     process.exitCode = 1
   }
 }

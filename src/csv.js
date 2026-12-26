@@ -37,7 +37,7 @@ function clock(value) {
 export function importCsv(path) {
   return parseCsv(readFileSync(path, 'utf8'))
 }
-export function parseCsv(text) {
+function columns(text) {
   const [headers, ...data] = rows(text.replace(/^\uFEFF/, ''))
   const col = (...keys) => {
     const index = headers?.findIndex((s) => keys.includes(s.toLowerCase()))
@@ -48,6 +48,60 @@ export function parseCsv(text) {
     s = col('สถานี', 'station'),
     a = col('arrival_time'),
     d = col('departure_time')
+  return { headers, data, n, s, a, d }
+}
+
+// Summarize input quality without publishing source rows or assuming that
+// each train number represents one unique passenger service.
+export function auditCsv(text) {
+  const { headers, data, n, s, a, d } = columns(text)
+  const trainIds = new Set(),
+    stationNames = new Set(),
+    stops = new Set(),
+    formats = new Map()
+  let invalidRows = 0,
+    repeatedStops = 0,
+    invalidTimes = 0,
+    untimedRows = 0
+  for (const row of data) {
+    if (row.length !== headers.length || !row[n] || !row[s]) {
+      invalidRows++
+      continue
+    }
+    trainIds.add(row[n])
+    stationNames.add(row[s])
+    const key = JSON.stringify([row[n], row[s]])
+    if (stops.has(key)) repeatedStops++
+    stops.add(key)
+    if ([row[a], row[d]].every((x) => !x || x === '-')) untimedRows++
+    for (const value of [row[a], row[d]]) {
+      try {
+        clock(value)
+      } catch {
+        invalidTimes++
+        const pattern = value
+          .slice(0, 20)
+          .replace(/\d/g, 'D')
+          .replace(/[^D:. +/-]/g, '?')
+        if (formats.size < 16 || formats.has(pattern))
+          formats.set(pattern, (formats.get(pattern) ?? 0) + 1)
+      }
+    }
+  }
+  return {
+    rows: data.length,
+    uniqueTrainIds: trainIds.size,
+    uniqueStationNames: stationNames.size,
+    invalidRows,
+    repeatedStops,
+    untimedRows,
+    invalidTimes,
+    invalidPatterns: Object.fromEntries(formats),
+  }
+}
+
+export function parseCsv(text) {
+  const { headers, data, n, s, a, d } = columns(text)
   const trains = new Map(),
     labels = {}
   for (const row of data) {

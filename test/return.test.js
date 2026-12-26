@@ -65,3 +65,19 @@ test('upstream errors and invalid content stay distinct', async () => {
   assert.equal(report.readable, false)
   assert.equal(report.activated, false)
 })
+test('an invalid import reports time patterns and repeated stops without exposing rows', async () => {
+  const report = await inspectOfficial(
+    async () =>
+      new Response(
+        'train_no,station,arrival_time,departure_time\n7,Private,,25:00\n7,Private,,\n8,End,wrong,',
+      ),
+  )
+  const { audit } = report.attempts[0]
+  assert.equal(audit.invalidTimes, 2)
+  assert.equal(audit.repeatedStops, 1)
+  assert.equal(audit.untimedRows, 1)
+  assert.equal(audit.uniqueTrainIds, 2)
+  assert.equal(audit.invalidPatterns['DD:DD'], 1)
+  assert.ok(!JSON.stringify(report).includes('Private'))
+  assert.equal(report.activated, false)
+})
