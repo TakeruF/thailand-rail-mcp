@@ -1,0 +1,36 @@
+# 泰国铁路 MCP
+
+[ภาษาไทย](th.md) · [English](../README.md) · [日本語](ja.md) · 简体中文 · [繁體中文](zh-Hant.md) · [한국어](ko.md) · [Bahasa Indonesia](id.md) · [Tiếng Việt](vi.md)
+
+从 GitHub 下载源码后，请先在项目根目录使用 Node.js 22 或更高版本构建。
+
+```sh
+npm ci
+npm run build
+```
+
+## v0.3.0 · search_round_trips
+
+按目的地停留时间比较直达往返。默认当天，returnDate 可指定返程日期。homeBy 为回到出发站的最晚时间。停留时间包含当地交通。下方命令仅检查 CSV 格式，不会替换时刻表。
+
+```json
+{
+  "from": "Bangkok",
+  "to": "Pattaya",
+  "date": "2026-12-26",
+  "minStayMinutes": 240,
+  "homeBy": "19:00"
+}
+```
+
+```sh
+node check-timetable.mjs --official
+```
+
+在解压目录中用 Node.js 22 或以上版本运行 `node config.mjs zh-CN`，把输出的配置合并到客户端的 mcpServers。客户端通过 stdio 启动 `node dist/server.mjs`。无需安装依赖或登录。MCP_LANG 设置工具说明与默认语言，lang 可单独设置每次查询的返回语言。
+
+- search_stations 支持泰语、英语、日语及简繁中文，例如 `{"query":"เชียงใหม่"}`。
+- search_trains 可比较直达列车，例如 `{"from":"曼谷","to":"清迈","date":"2026-12-31","after":"18:00"}`。
+- get_train_details 按车次返回已收录的车站和跨日时间，例如 `{"train":"9"}`。
+
+收录 44 座车站、30 趟列车的参考时刻，包括芭提雅和万象。按目的地区分曼谷的 KTA 和 HLP 站。指定日期时，997 和 998 次仅在周末显示。get_station_departures 可查车站发车时刻，search_connections 可查同站换乘一次的行程，默认等候 45 至 360 分钟。开行日期、余票和接续均需核实。[D-Ticket](https://dticket.railway.co.th/)。[来源与 CSV 导入说明](../README.md#local-csv)
