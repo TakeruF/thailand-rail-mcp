@@ -38,7 +38,8 @@ export function compilePlan(text) {
       !train ||
       !r[d] ||
       !['Scheduled stop', 'No stop'].includes(kind) ||
-      (kind === 'Scheduled stop' && !r[a])
+      (kind === 'Scheduled stop' && !r[a]) ||
+      (kind === 'No stop' && r[a])
     )
       throw Error('Invalid planning row ' + (index + 2))
     if (stations.has(id) && stations.get(id) !== name) throw Error('Ambiguous station code ' + id)

@@ -1,6 +1,8 @@
 // Operator-only import check. Never changes the active timetable or saves a download.
 import { readFile } from 'node:fs/promises'
 import { parseCsv, auditCsv, catalog } from './src/csv.js'
+import { compilePlan, mirror } from './src/planning.js'
+import { normalize } from './src/normalize.js'
 import { pathToFileURL } from 'node:url'
 const source =
   'https://gdc.railway.co.th/dataset/9a71a793-ff5f-4b9a-9950-cdafba84eee6/resource/da06de08-1c8d-4ecd-88f1-67652f65cb95/download/s30_.csv'
@@ -19,6 +21,21 @@ export function inspect(bytes) {
   if (/^\s*</.test(text)) throw Error('Received HTML/XML instead of a CSV')
   let parsed
   try {
+    if (text.split('\n', 1)[0].includes('stop_type')) {
+      const { records, labels, services, stats } = normalize(compilePlan(text))
+      return {
+        readable: true,
+        encoding,
+        format: 'official_plan',
+        trainCount: records.size,
+        stationCount: Object.keys(labels).length,
+        candidateServices: services.length,
+        ...stats,
+        verifiedForTravel: false,
+        activated: false,
+        catalog,
+      }
+    }
     parsed = parseCsv(text)
   } catch (error) {
     try {
@@ -42,9 +59,6 @@ export function inspect(bytes) {
     catalog,
   }
 }
-// The ministry's CKAN catalog mirrors the same resource ID. A mirror may lag.
-const mirror = 'https://datagov.mot.go.th/datastore/dump/da06de08-1c8d-4ecd-88f1-67652f65cb95'
-
 async function download(url, request) {
   const r = await request(url, { signal: AbortSignal.timeout(20000), redirect: 'error' })
   if (!r.ok) {

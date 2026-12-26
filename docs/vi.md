@@ -9,7 +9,13 @@ npm ci
 npm run build
 ```
 
-Hỗ trợ stdio và Streamable HTTP. Dùng `/mcp?lang=vi` để chọn tiếng Việt. [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+Hỗ trợ stdio và Streamable HTTP. Dùng `/mcp?lang=vi` để chọn tiếng Việt. [EdgeOne · v0.5.0](../README.md#streamable-http)
+
+## list_official_trains
+
+Lần đầu chạy `npm run build`, hệ thống tải kế hoạch chạy tàu của Bộ Giao thông Thái Lan. Dùng `list_official_trains` để xem toàn bộ 491 số hiệu tàu và truyền giá trị `nextOffset` vào `offset` để sang trang tiếp theo. Tìm kiếm hành trình sử dụng 180 tàu có khả năng chở khách. Bạn vẫn có thể tra chi tiết tàu hàng và tàu chưa phân loại. Hãy xác nhận ngày chạy và khả năng đón khách với SRT.
+
+Gọi `get_train_details` với `{"train":"9","dataset":"official","includePasses":true}` để xem cả điểm tàu đi qua. Có 648 mã ga, trong đó `SRT:BSJ` là Bang Sue Junction. Chọn `reference` trong `dataset` để dùng lịch tham khảo tại các ga chính.
 
 ## search_round_trips
 

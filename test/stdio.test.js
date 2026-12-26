@@ -19,7 +19,7 @@ test(
     try {
       await client.connect(transport)
       const { tools } = await client.listTools()
-      assert.equal(tools.length, 6)
+      assert.equal(tools.length, 7)
       assert.ok(tools.every((tool) => tool.annotations.readOnlyHint))
       assert.match(tools[0].description, thai ? /查詢車站/ : /當地時間/)
       const name = thai ? 'search_trains' : 'compare_crossings'

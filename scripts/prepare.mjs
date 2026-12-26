@@ -1,16 +1,31 @@
 import { readFileSync, writeFileSync, existsSync, renameSync, mkdirSync } from 'node:fs'
 import { compilePlan, mirror, resource } from '../src/planning.js'
+import { normalize } from '../src/normalize.js'
 const output = 'dist/srt.json'
 mkdirSync('dist', { recursive: true })
-if (process.argv.includes('--offline')) {
+if (
+  process.argv.includes('--cached') &&
+  !process.env.SRT_PLAN_FILE &&
+  existsSync(output) &&
+  JSON.parse(readFileSync(output, 'utf8'))
+) {
+  console.log('Using cached SRT export')
+} else if (process.argv.includes('--offline')) {
   if (!existsSync(output)) writeFileSync(output, 'null\n')
 } else {
   const file = process.env.SRT_PLAN_FILE
   const plan = file ? compilePlan(readFileSync(file, 'utf8')) : await download()
-  const rows = plan.trains.reduce((sum, [, v]) => sum + v.length, 0)
+  const { stats, services } = normalize(plan)
+  const rows = stats.sourceRows
   console.log(
     'Official export',
-    JSON.stringify({ trains: plan.trains.length, stations: plan.stations.length, rows }),
+    JSON.stringify({
+      trains: plan.trains.length,
+      stations: plan.stations.length,
+      rows,
+      candidateServices: services.length,
+      ...stats,
+    }),
   )
   if (plan.trains.length < 491 || plan.stations.length < 648 || rows < 21841)
     throw Error('Incomplete planning data, keeping the previous copy')

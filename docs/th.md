@@ -9,7 +9,13 @@ npm ci
 npm run build
 ```
 
-รองรับทั้ง stdio และ Streamable HTTP ใช้ `/mcp?lang=th` สำหรับภาษาไทย [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+รองรับทั้ง stdio และ Streamable HTTP ใช้ `/mcp?lang=th` สำหรับภาษาไทย [EdgeOne · v0.5.0](../README.md#streamable-http)
+
+## list_official_trains
+
+เมื่อรัน `npm run build` ครั้งแรก ระบบจะดาวน์โหลดแผนการเดินรถจากกระทรวงคมนาคม ใช้ `list_official_trains` ดูหมายเลขขบวนรถทั้ง 491 หมายเลข และส่งค่า `nextOffset` เป็น `offset` ของหน้าถัดไป การค้นหาเส้นทางใช้ 180 ขบวนที่อาจให้บริการผู้โดยสาร ส่วนขบวนสินค้าและขบวนที่ยังไม่จัดประเภทดูรายละเอียดได้ ควรตรวจสอบวันเดินรถและการรับผู้โดยสารกับ รฟท.
+
+เรียก `get_train_details` ด้วย `{"train":"9","dataset":"official","includePasses":true}` เพื่อดูจุดที่รถวิ่งผ่านด้วย ข้อมูลมีรหัสสถานี 648 รหัส เช่น `SRT:BSJ` คือชุมทางบางซื่อ เลือก `reference` ใน `dataset` เพื่อใช้ตารางอ้างอิงเฉพาะสถานีหลัก
 
 ## search_round_trips
 

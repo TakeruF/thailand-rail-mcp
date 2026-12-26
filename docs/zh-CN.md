@@ -9,7 +9,13 @@ npm ci
 npm run build
 ```
 
-支持 stdio 和 Streamable HTTP。使用 `/mcp?lang=zh-CN` 即可切换至简体中文。 [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+支持 stdio 和 Streamable HTTP。使用 `/mcp?lang=zh-CN` 即可切换至简体中文。 [EdgeOne · v0.5.0](../README.md#streamable-http)
+
+## list_official_trains
+
+首次运行 `npm run build` 时会下载泰国交通部的运行计划。用 `list_official_trains` 分页查询全部 491 个车次，将 `nextOffset` 的值传给下一页的 `offset`。路线搜索使用 180 个可能载客的车次。货运编号段和未分类车次可查详情。开行日期和能否乘车仍需核实。
+
+用 `get_train_details` 查询 `{"train":"9","dataset":"official","includePasses":true}` 可查看通过点。共收录 648 个车站代码，`SRT:BSJ` 代表邦苏枢纽站。将 `dataset` 设为 `reference` 可使用主要车站参考时刻表。
 
 ## search_round_trips
 

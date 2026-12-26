@@ -27,14 +27,9 @@ jobs:
         run: |
           npm run check
           SERVER_ENTRY=dist/server.mjs node --test test/stdio.test.js
-      - name: Prepare the official timetable for integration tests
+      - name: Verify every official ID over stdio and Streamable HTTP
         if: matrix.node == 22 && github.event_name != 'pull_request'
-        continue-on-error: true
         run: |
-          node scripts/prepare.mjs
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: matrix.node == 22 && github.event_name != 'pull_request'
-        with:
-          name: srt-routing-facts
-          path: dist/srt.json
-          retention-days: 1
+          npm run build:official
+          npm run test:official
+          npm run smoke

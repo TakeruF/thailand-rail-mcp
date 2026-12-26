@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { stations, search, detail } from '../src/rail.js'
+import { reference } from '../src/rail.js'
+const { stations, search, detail } = reference
 import { importCsv } from '../src/csv.js'
 import { bundled, langs } from '../src/timetable.js'
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
@@ -32,7 +33,10 @@ test('every route is forward, has positive duration and can be retrieved', () =>
     assert.equal(detail({ train, lang: 'en' }).stops.length, stops.length)
   }
   assert.equal(search({ from: 'CNX', to: 'HDY', lang: 'ja' }).count, 0)
-  assert.equal(search({ from: 'CNX', to: 'KTA', lang: 'th', sort: 'duration' }).results[0].train, '8')
+  assert.equal(
+    search({ from: 'CNX', to: 'KTA', lang: 'th', sort: 'duration' }).results[0].train,
+    '8',
+  )
 })
 test('Thai headers, quoted names, midnight dwell and duplicate patterns', () => {
   const temp = mkdtempSync(join(tmpdir(), 'rail-'))

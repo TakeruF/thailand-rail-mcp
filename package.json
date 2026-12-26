@@ -1,6 +1,6 @@
 {
   "name": "thailand-rail-mcp",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -12,11 +12,15 @@
   "scripts": {
     "start": "node src/server.js",
     "test": "node --test",
-    "build": "node build.mjs",
+    "build": "node scripts/prepare.mjs --cached && node build.mjs",
     "config": "node config.mjs",
     "http": "node src/http.js",
     "smoke": "node smoke.mjs",
-    "check": "npm run build && npm test && npm run smoke"
+    "check": "npm run build:offline && npm test && npm run smoke",
+    "prepare": "node scripts/prepare.mjs --offline",
+    "build:official": "node scripts/prepare.mjs && node build.mjs",
+    "build:offline": "node scripts/prepare.mjs --offline && node build.mjs",
+    "test:official": "node scripts/verify-official.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.5.0",

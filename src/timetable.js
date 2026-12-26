@@ -4,8 +4,11 @@ export const langs = ['th', 'en', 'ja', 'zh-CN', 'zh-TW', 'ko', 'id', 'vi']
 export const tr = (lang, values) => values[langs.indexOf(lang)]
 export const verify = 'https://dticket.railway.co.th/'
 export function minutes(clock) {
-  const [h, m] = clock.split(':').map(Number)
-  return h * 60 + m
+  return clockSeconds(clock) / 60
+}
+export function clockSeconds(clock) {
+  const [h, m, s = 0] = clock.split(':').map(Number)
+  return h * 3600 + m * 60 + s
 }
 export function sequence(stops) {
   let previous = -1,

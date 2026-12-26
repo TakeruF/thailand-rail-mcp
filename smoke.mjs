@@ -58,8 +58,15 @@ try {
     tools.length,
     'tools',
   )
-  if (tools.length !== 6 || !tools.every((t) => t.annotations?.readOnlyHint))
+  if (tools.length !== 7 || !tools.every((t) => t.annotations?.readOnlyHint))
     throw Error('Unexpected tools')
+  const inventory = await client.callTool({ name: 'list_official_trains', arguments: { limit: 1 } })
+  const data = inventory.structuredContent
+  if (inventory.isError && data?.code === 'official_plan_unavailable' && !target)
+    console.log('list_official_trains OK (offline build without SRT data)')
+  else if (inventory.isError || !(data?.totalTrains >= 491) || data.trains.length !== 1)
+    throw Error('SRT plan unavailable or incomplete')
+  else console.log('list_official_trains OK', data.totalTrains, 'IDs')
   for (const [name, args, check] of calls) {
     try {
       const result = await client.callTool({ name, arguments: args }, { timeout: 45000 })

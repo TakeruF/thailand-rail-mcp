@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { names, langs, bundled } from '../src/timetable.js'
-import { search, stations, connections, departures, detail } from '../src/rail.js'
+import { reference } from '../src/rail.js'
+const { search, stations, connections, departures, detail } = reference
 test('44 stations round-trip in eight languages and all references are chronologically sound', () => {
   assert.equal(Object.keys(names).length, 44)
   assert.equal(new Set(bundled.map((t) => t.train)).size, 30)

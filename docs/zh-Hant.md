@@ -9,7 +9,13 @@ npm ci
 npm run build
 ```
 
-支援 stdio 與 Streamable HTTP。使用 `/mcp?lang=zh-HK` 即可切換至繁體中文。 [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+支援 stdio 與 Streamable HTTP。使用 `/mcp?lang=zh-HK` 即可切換至繁體中文。 [EdgeOne · v0.5.0](../README.md#streamable-http)
+
+## list_official_trains
+
+首次執行 `npm run build` 時會下載泰國交通部的運行計畫。用 `list_official_trains` 分頁查詢全部 491 個車次，將 `nextOffset` 的值傳給下一頁的 `offset`。路線搜尋採用 180 個可能載客的車次。貨運編號範圍及未分類車次可查閱詳情。行駛日期及能否乘車仍須核實。
+
+以 `get_train_details` 查詢 `{"train":"9","dataset":"official","includePasses":true}` 可查看通過點。共收錄 648 個車站代碼，`SRT:BSJ` 代表邦蘇樞紐站。將 `dataset` 設為 `reference` 可使用主要車站參考時刻表。
 
 ## search_round_trips
 

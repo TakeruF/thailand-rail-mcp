@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { roundTrips } from '../src/rail.js'
+import { reference } from '../src/rail.js'
+const { roundTrips } = reference
 const trip = { from: '방콕', to: '파타야', lang: 'ko', date: '2026-12-26' }
 test('round trips select the right terminal, day and stay', () => {
   const r = roundTrips(trip)

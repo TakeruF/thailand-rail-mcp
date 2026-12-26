@@ -9,7 +9,13 @@ npm ci
 npm run build
 ```
 
-stdio と Streamable HTTP に対応しています。日本語で接続する場合は `/mcp?lang=ja` を指定してください。 [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+stdio と Streamable HTTP に対応しています。日本語で接続する場合は `/mcp?lang=ja` を指定してください。 [EdgeOne · v0.5.0](../README.md#streamable-http)
+
+## list_official_trains
+
+初回の `npm run build` でタイ運輸省の運行計画を取得します。`list_official_trains` で全491列車番号を一覧表示し、`nextOffset` の値を次の `offset` に指定できます。旅客候補180件を経路検索の対象とし、貨物用の番号帯と用途不明の列車も詳細検索で確認できます。運転日と乗車可否は未確認です。
+
+`get_train_details` に `{"train":"9","dataset":"official","includePasses":true}` を渡すと通過地点も表示します。公式データには648の駅コードがあり、`SRT:BSJ` はバンスー分岐駅です。主要駅の参考時刻表を指定する場合は `dataset` を `reference` にします。
 
 ## search_round_trips
 

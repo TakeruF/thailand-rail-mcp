@@ -103,7 +103,7 @@ for (const [mode, revision] of [
             assert.equal(client.getNegotiatedProtocolVersion(), revision)
             assert.equal(client.getServerVersion().version, meta.version)
             const { tools } = await client.listTools()
-            assert.equal(tools.length, 6)
+            assert.equal(tools.length, 7)
             assert.ok(tools.every((x) => x.annotations.readOnlyHint))
             const response = await client.callTool(example)
             assert.ok(!response.isError)

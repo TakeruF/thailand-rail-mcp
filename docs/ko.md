@@ -9,7 +9,13 @@ npm ci
 npm run build
 ```
 
-stdio 및 Streamable HTTP를 지원합니다. 한국어로 연결하려면 `/mcp?lang=ko`를 사용하세요. [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+stdio 및 Streamable HTTP를 지원합니다. 한국어로 연결하려면 `/mcp?lang=ko`를 사용하세요. [EdgeOne · v0.5.0](../README.md#streamable-http)
+
+## list_official_trains
+
+첫 `npm run build` 실행 시 태국 교통부의 운행 계획을 내려받습니다. `list_official_trains`로 열차 번호 491개를 조회하고 다음 페이지의 `offset`에 `nextOffset` 값을 넣으세요. 경로 검색에는 여객 열차로 추정되는 180개만 포함됩니다. 화물 번호대와 미분류 열차도 상세 조회할 수 있습니다. 운행일과 탑승 가능 여부는 별도로 확인하세요.
+
+`get_train_details`에 `{"train":"9","dataset":"official","includePasses":true}`를 전달하면 통과 지점도 표시됩니다. 역 코드 648개 중 `SRT:BSJ`는 방스 분기역입니다. 주요 역 참고 시간표는 `dataset`에서 `reference`를 선택하세요.
 
 ## search_round_trips
 

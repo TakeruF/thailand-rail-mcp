@@ -9,7 +9,13 @@ npm ci
 npm run build
 ```
 
-Mendukung stdio dan Streamable HTTP. Gunakan `/mcp?lang=id` untuk bahasa Indonesia. [EdgeOne · v0.4.0](../README.md#v040--streamable-http)
+Mendukung stdio dan Streamable HTTP. Gunakan `/mcp?lang=id` untuk bahasa Indonesia. [EdgeOne · v0.5.0](../README.md#streamable-http)
+
+## list_official_trains
+
+Saat pertama kali menjalankan `npm run build`, sistem mengunduh rencana operasi Kementerian Perhubungan Thailand. Gunakan `list_official_trains` untuk melihat seluruh 491 nomor kereta. Masukkan nilai `nextOffset` ke `offset` untuk membuka halaman berikutnya. Pencarian rute mencakup 180 kereta yang diperkirakan melayani penumpang. Rincian kereta barang dan kereta yang belum diklasifikasikan tetap tersedia. Periksa hari operasi dan izin naik dengan SRT.
+
+Panggil `get_train_details` dengan `{"train":"9","dataset":"official","includePasses":true}` untuk melihat titik lintas. Ada 648 kode stasiun, termasuk `SRT:BSJ` untuk Bang Sue Junction. Pilih `reference` pada `dataset` untuk jadwal acuan stasiun utama.
 
 ## search_round_trips
 
