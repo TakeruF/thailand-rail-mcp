@@ -1,4 +1,5 @@
 import { names, langs } from './timetable.js'
+import directory from './station-names.json' with { type: 'json' }
 import { resource } from './planning.js'
 
 // A numbering heuristic, not confirmation of passenger access or service dates.
@@ -46,8 +47,34 @@ export function normalize(snapshot) {
     const local = known.get(name)
     const id = local && !labels[local] ? local : 'SRT:' + code
     ids.set(code, id)
-    labels[id] = [...(local ? translations[local] : Array(langs.length).fill(name)), name]
-    metadata[id] = { srtCode: code, sourceName: name, ...(!local && { nameFallback: true }) }
+    // Match the code AND the source name. A future reassignment must not
+    // silently carry over a previous station's translations.
+    const row = directory[code]
+    const mapped = Array.isArray(row) && row[0] === name
+    const knownLabels = local ? translations[local] : []
+    if (mapped) {
+      const [, th, ja, hans, hant, ko, latin, ...aliases] = row
+      labels[id] = [
+        th,
+        latin,
+        ja,
+        hans,
+        hant,
+        ko,
+        knownLabels[6] || latin,
+        knownLabels[7] || latin,
+        name,
+        ...knownLabels,
+        ...aliases,
+      ]
+    } else {
+      labels[id] = local ? [...knownLabels, name] : Array(langs.length).fill(name)
+    }
+    metadata[id] = {
+      srtCode: code,
+      sourceName: name,
+      ...(!mapped && !local && { nameFallback: true }),
+    }
   }
   const services = [],
     records = new Map()

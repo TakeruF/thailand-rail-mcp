@@ -9,7 +9,11 @@ npm ci
 npm run build
 ```
 
-รองรับทั้ง stdio และ Streamable HTTP ใช้ `/mcp?lang=th` สำหรับภาษาไทย [EdgeOne · v0.5.0](../README.md#streamable-http)
+รองรับทั้ง stdio และ Streamable HTTP ใช้ `/mcp?lang=th` สำหรับภาษาไทย [EdgeOne · v0.6.0](../README.md#streamable-http)
+
+## search_stations
+
+ค้นหาได้ทั้ง 648 จุดใน 8 ภาษา แยกภาษาที่ค้นหาจากภาษาที่ตอบได้ เช่น เรียก `search_stations` ด้วย `{"query":"北碧站","lang":"th"}` จะได้ กาญจนบุรี (KCB) หากชื่อซ้ำให้ใช้รหัส เช่น `SRT:KCB` ชื่อภาษาญี่ปุ่น จีน และเกาหลีบางส่วนเป็นคำถอดเสียงของโครงการ ภาษาอังกฤษ อินโดนีเซีย และเวียดนามใช้อักษรละติน
 
 ## list_official_trains
 

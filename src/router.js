@@ -1,10 +1,20 @@
 import { tr, verify, clockSeconds, names } from './timetable.js'
 import { resource } from './planning.js'
+// Keep Thai vowels and tone marks. Only fold accents attached to Latin
+// letters (not the combining characters used in Thai or voiced kana).
 const norm = (s) =>
   s
     .normalize('NFKC')
     .toLowerCase()
-    .replace(/[\s._()·-]+/gu, '')
+    .replace(/[๐-๙]/gu, (x) => String(x.charCodeAt(0) - 0xe50))
+    .replace(/[ぁ-ゖ]/gu, (x) => String.fromCharCode(x.charCodeAt(0) + 0x60))
+    .replace(/[à-öø-ÿā-žẠ-ỹ]/gu, (x) =>
+      x
+        .normalize('NFD')
+        .replace(/\p{Mark}/gu, '')
+        .replace('đ', 'd'),
+    )
+    .replace(/[\s._()·・’'‐‑–—-]+/gu, '')
 const cities = [
   'Bangkok',
   'Băng Cốc',
@@ -17,8 +27,8 @@ const cities = [
 ].map(norm)
 const stripStation = (q) =>
   q
-    .replace(/^(?:stasiun|ga(?=[a-zÀ-ỹ])|สถานีรถไฟ|สถานี)/u, '')
-    .replace(/(?:역|駅|火车站|火車站|station)$/u, '')
+    .replace(/^(?:stasiunkeretaapi|stasiun|nhaga|ga|สถานีรถไฟ|สถานี|ที่หยุดรถ|ป้ายหยุดรถ)/u, '')
+    .replace(/(?:역|駅|火车站|火車站|车站|車站|站|railwaystation|trainstation|station)$/u, '')
 const isCity = (q) => cities.includes(stripStation(norm(q)))
 
 export function createRail({
@@ -32,9 +42,27 @@ export function createRail({
 }) {
   const ids = Object.keys(labels)
   const codes = new Map(Object.entries(metadata).map(([id, m]) => [m.srtCode.toUpperCase(), id]))
-  const aliases = new Map(ids.map((id) => [id, [...new Set(labels[id].map(norm))]]))
+  // Preserve every candidate under a shared name, even if the English
+  // timetable distinguishes those stations only by punctuation.
+  const index = new Map()
+  for (const id of ids) {
+    const keys = new Set()
+    for (const alias of labels[id]) {
+      const q = norm(alias)
+      keys.add(q)
+      if (/(?:分岐駅|분기역|枢纽站?|樞紐站?|junction)$/u.test(q)) {
+        keys.add(q.replace(/(?:分岐駅|분기역|枢纽站?|樞紐站?|junction)$/u, ''))
+        keys.add(stripStation(q))
+      }
+    }
+    for (const key of keys) {
+      if (!key) continue
+      if (!index.has(key)) index.set(key, [])
+      index.get(key).push(id)
+    }
+  }
   const terminals = ['KTA', 'BSJ', 'HLP'].filter((id) => Object.hasOwn(labels, id))
-  const exact = (text) => ids.filter((id) => aliases.get(id).includes(text))
+  const exact = (text) => index.get(text) || []
   function find(query, partial = true) {
     const raw = query.trim().toUpperCase()
     if (records && raw.startsWith('SRT:')) {
@@ -54,9 +82,12 @@ export function createRail({
       if (cities.includes(q)) return terminals
       found = exact(q)
     }
-    return found.length || !partial
-      ? found
-      : ids.filter((id) => aliases.get(id).some((alias) => alias.includes(q)))
+    if (found.length || !partial) return found
+    const matches = new Set()
+    for (const [alias, stationIds] of index) {
+      if (alias.includes(q)) for (const id of stationIds) matches.add(id)
+    }
+    return [...matches]
   }
   function station(id, lang) {
     return {
@@ -132,13 +163,11 @@ export function createRail({
       count: matches.length,
       offset,
       nextOffset: offset + limit < matches.length ? offset + limit : null,
-      trains: matches
-        .slice(offset, offset + limit)
-        .map(({ train, category, sections }) => ({
-          train,
-          category,
-          sectionCount: sections.length,
-        })),
+      trains: matches.slice(offset, offset + limit).map(({ train, category, sections }) => ({
+        train,
+        category,
+        sectionCount: sections.length,
+      })),
     }
   }
   function detail({ train, lang, includePasses = false, section }) {

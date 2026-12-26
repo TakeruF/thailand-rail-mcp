@@ -98,9 +98,13 @@ test('repeated visits remain routable in both directions, with exact boarding da
 test('SRT namespace preserves conflicting codes and source-language station labels', () => {
   assert.equal(r.stations({ lang, query: 'DMK' }).stations[0].sourceName, 'Don Mueang')
   const dong = r.stations({ lang: 'ko', query: 'srt:dmk' }).stations[0]
-  assert.equal(dong.name, 'Dong Maku')
-  assert.equal(dong.localName, undefined)
-  assert.equal(dong.nameFallback, true)
+  assert.equal(dong.name, '동마꾸')
+  assert.equal(dong.sourceName, 'Dong Maku')
+  assert.equal(dong.localName, 'ดงมะกุ')
+  assert.equal(dong.nameFallback, undefined)
+  const unknown = r.stations({ lang, query: 'SRT:PP' }).stations[0]
+  assert.equal(unknown.localName, undefined)
+  assert.equal(unknown.nameFallback, true)
   assert.equal(r.stations({ lang, query: 'SRT:DMK.' }).count, 0)
   assert.equal(r.stations({ lang: 'ja', query: 'เชียงใหม่' }).stations[0].name, 'チェンマイ')
 })

@@ -9,7 +9,11 @@ npm ci
 npm run build
 ```
 
-Mendukung stdio dan Streamable HTTP. Gunakan `/mcp?lang=id` untuk bahasa Indonesia. [EdgeOne · v0.5.0](../README.md#streamable-http)
+Mendukung stdio dan Streamable HTTP. Gunakan `/mcp?lang=id` untuk bahasa Indonesia. [EdgeOne · v0.6.0](../README.md#streamable-http)
+
+## search_stations
+
+Cari 648 lokasi dalam delapan bahasa. Coba `search_stations` dengan `{"query":"Stasiun Kanchanaburi","lang":"id"}`. Gunakan kode seperti `SRT:KCB` jika nama sama. Beberapa nama Jepang, Mandarin, dan Korea merupakan alih aksara proyek ini. Bahasa Inggris, Indonesia, dan Vietnam menggunakan nama berhuruf Latin.
 
 ## list_official_trains
 

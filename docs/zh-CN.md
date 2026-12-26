@@ -9,7 +9,11 @@ npm ci
 npm run build
 ```
 
-支持 stdio 和 Streamable HTTP。使用 `/mcp?lang=zh-CN` 即可切换至简体中文。 [EdgeOne · v0.5.0](../README.md#streamable-http)
+支持 stdio 和 Streamable HTTP。使用 `/mcp?lang=zh-CN` 即可切换至简体中文。 [EdgeOne · v0.6.0](../README.md#streamable-http)
+
+## search_stations
+
+全部 648 个地点均支持八种语言查询。向 `search_stations` 传入 `{"query":"กาญจนบุรี","lang":"zh-CN"}` 即可查到北碧。重名时请指定 `SRT:KCB` 等代码。中、日、韩文名称含项目自拟音译。英语、印尼语和越南语使用拉丁字母站名。
 
 ## list_official_trains
 

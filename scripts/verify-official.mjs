@@ -7,7 +7,8 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
 import snapshot from '../dist/srt.json' with { type: 'json' }
 import { localServer } from '../src/local.js'
-import { clockSeconds } from '../src/timetable.js'
+import directory from '../src/station-names.json' with { type: 'json' }
+import { clockSeconds, langs } from '../src/timetable.js'
 import meta from '../package.json' with { type: 'json' }
 
 assert.ok(snapshot?.trains.length >= 491, 'Build the official timetable first')
@@ -24,6 +25,8 @@ function verifySection(section, includePasses) {
   let prev = -1
   for (const p of stops) {
     assert.ok(p.srtCode && p.name && p.sourceName)
+    assert.equal(p.localName, directory[p.srtCode][1])
+    assert.equal(p.name, directory[p.srtCode][2])
     if (p.kind === 'pass') {
       assert.ok(includePasses && p.passTime && p.departure === null && p.arrival === null)
       const at = p.passDay * 86400 + clockSeconds(p.passTime)
@@ -155,14 +158,58 @@ async function exercise(transport, label, includePasses) {
     )
     const s = await call('search_stations', { query: '清邁' })
     assert.equal(s.stations[0].srtCode, 'CGM')
-    if (includePasses) {
-      for (const [code, name] of snapshot.stations) {
-        const matches = await call('search_stations', { query: 'SRT:' + code })
-        assert.equal(matches.count, 1, code)
-        assert.equal(matches.stations[0].sourceName, name)
-      }
-      console.log('Official station codes', snapshot.stations.length, 'OK')
+    const queries = {
+      th: (s) => 'สถานีรถไฟ' + s,
+      en: (s) => s + ' railway station',
+      ja: (s) => (s.endsWith('駅') ? s : s + '駅'),
+      'zh-CN': (s) => (s.endsWith('站') ? s : s + '火车站'),
+      'zh-TW': (s) => (s.endsWith('站') ? s : s + '火車站'),
+      ko: (s) => (s.endsWith('역') ? s : s + '역'),
+      id: (s) => 'Stasiun ' + s,
+      vi: (s) => 'Ga ' + s,
     }
+    const countsByLang = Object.fromEntries(langs.map((lang) => [lang, 0]))
+    for (const [code, name] of snapshot.stations) {
+      const row = directory[code]
+      assert.equal(row?.[0], name, 'Refresh the station dictionary for ' + code)
+      const [, th, ja, cn, tw, ko, latin] = row
+      const byCode = await call('search_stations', { query: 'SRT:' + code, lang: 'th' })
+      assert.equal(byCode.count, 1, code)
+      assert.equal(byCode.stations[0].sourceName, name)
+      assert.equal(byCode.stations[0].name, th)
+      const display = { th, en: latin, ja, 'zh-CN': cn, 'zh-TW': tw, ko, id: latin, vi: latin }
+      for (const lang of langs) {
+        // Exercise both bare and natural-language queries, independently of the server index.
+        const query = label === 'stdio' ? display[lang] : queries[lang](display[lang])
+        const result = await call('search_stations', { query, lang })
+        assert.equal(result.count, 1, code + ' ' + query)
+        const station = result.stations[0]
+        assert.equal(station.srtCode, code, query)
+        assert.equal(station.localName, th)
+        assert.equal(station.name, display[lang], code + ' ' + lang)
+        assert.ok(!station.nameFallback)
+        countsByLang[lang]++
+      }
+    }
+    console.log(
+      'Official station lookups',
+      label,
+      JSON.stringify(countsByLang),
+      'plus',
+      snapshot.stations.length,
+      'code lookups OK',
+    )
+    const ambiguous = await call('search_stations', { query: 'Khlong Sai' })
+    assert.deepEqual(ambiguous.stations.map((s) => s.srtCode).sort(), ['KLS', 'KOI'])
+    const bridge = await call('search_trains', { from: 'กาญจนบุรี', to: '桂河大橋', lang: 'ko' })
+    assert.equal(bridge.from.srtCode, 'KCB')
+    assert.equal(bridge.to.srtCode, 'KYB')
+    assert.ok(bridge.results.length)
+    const departuresByName = await call('get_station_departures', {
+      query: 'Ga Kanchanaburi',
+      lang: 'ja',
+    })
+    assert.ok(departuresByName.results.some((d) => d.station.srtCode === 'KCB'))
     const direct = await call('search_trains', {
       from: 'SRT:BSJ',
       to: 'เชียงใหม่',

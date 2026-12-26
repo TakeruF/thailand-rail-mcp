@@ -9,7 +9,11 @@ npm ci
 npm run build
 ```
 
-Hỗ trợ stdio và Streamable HTTP. Dùng `/mcp?lang=vi` để chọn tiếng Việt. [EdgeOne · v0.5.0](../README.md#streamable-http)
+Hỗ trợ stdio và Streamable HTTP. Dùng `/mcp?lang=vi` để chọn tiếng Việt. [EdgeOne · v0.6.0](../README.md#streamable-http)
+
+## search_stations
+
+Tìm cả 648 địa điểm bằng tám ngôn ngữ. Thử gọi `search_stations` với `{"query":"Ga Kanchanaburi","lang":"vi"}`. Nếu trùng tên, hãy dùng mã như `SRT:KCB`. Một số tên tiếng Nhật, Trung và Hàn do dự án phiên âm. Tiếng Anh, Indonesia và Việt dùng tên ga viết bằng chữ Latinh.
 
 ## list_official_trains
 

@@ -9,7 +9,11 @@ npm ci
 npm run build
 ```
 
-stdio と Streamable HTTP に対応しています。日本語で接続する場合は `/mcp?lang=ja` を指定してください。 [EdgeOne · v0.5.0](../README.md#streamable-http)
+stdio と Streamable HTTP に対応しています。日本語で接続する場合は `/mcp?lang=ja` を指定してください。 [EdgeOne · v0.6.0](../README.md#streamable-http)
+
+## search_stations
+
+公式データの648地点を8言語で検索できます。検索語と返信言語は別々に選べます。`search_stations` に `{"query":"北碧駅","lang":"ja"}` を渡すと、カンチャナブリー（กาญจนบุรี、KCB）が返ります。同名の候補がある場合は `SRT:KCB` のように公式コードを指定してください。日本語・中国語・韓国語には独自の音写も含みます。英語・インドネシア語・ベトナム語ではラテン文字の駅名を使います。
 
 ## list_official_trains
 

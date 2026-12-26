@@ -16,7 +16,32 @@ node config.mjs en
 
 Merge the printed entry into your client's `mcpServers`. The client starts `node dist/server.mjs`. Use `MCP_LANG` for tool descriptions and default replies, or `lang` for individual requests. The default is Thai. The example selects English.
 
-## v0.5.0 · SRT operating plan
+## v0.6.0 · Station names
+
+The official build supports all 648 station codes in the December 2026 plan. Search in Thai, English, Japanese, Simplified Chinese, Traditional Chinese, Korean, Indonesian or Vietnamese. Choose the reply language independently with `lang`. Train details, departure boards and route searches share the same station dictionary.
+
+| Tool | Arguments | Result |
+|---|---|---|
+| search_stations | `{"query":"北碧站","lang":"ja"}` | カンチャナブリー · กาญจนบุรี · KCB |
+| search_stations | `{"query":"Stasiun Kanchanaburi","lang":"th"}` | กาญจนบุรี |
+| search_stations | `{"query":"Ga Kanchanaburi","lang":"ko"}` | 깐짜나부리 |
+| search_stations | `{"query":"Khlong Sai"}` | Two choices, คลองไทร and คลองทราย |
+| search_trains | `{"from":"กาญจนบุรี","to":"桂河大橋","lang":"ja"}` | Kanchanaburi to the River Kwai Bridge |
+
+Use the returned `srtCode` with the `SRT:` prefix to select a specific station, for example `SRT:KOI`. `localName` is the Thai label. `sourceName` preserves the operating plan spelling. Japanese, Chinese and Korean include project transliterations, which may differ from signage. English, Indonesian and Vietnamese use Latin-script station names. The search accepts station prefixes and suffixes, hiragana, katakana, Thai and Arabic numerals, and variants of Latin spellings.
+
+### Sources and verification
+
+The [station dictionary](src/station-names.json) joins the plan code and source name to Thai, Japanese, Simplified Chinese, Traditional Chinese, Korean and Latin labels, followed by optional aliases. The plan includes operational points and some sites absent from the passenger directory. A searchable name alone does not imply passenger service.
+
+Thai names were checked against the [State Railway of Thailand passenger directory](https://datagov.mot.go.th/en/dataset/after16), published by SRT through the Ministry of Transport. On 26 December, 635 of 648 Thai labels matched that directory literally. The remaining 13 use these conventions.
+
+- BKK and LBR use the familiar terminal and city labels. YMRE and YMRN distinguish the two Yommarat points by direction. PBT and PBS indicate the side of the Thai–Malaysian border.
+- BTA, CLD, KHY, KLM, NOH, NOR and WPU use names cross-checked with the [station and halt list by Wikipedia contributors](https://en.wikipedia.org/w/index.php?title=List_of_railway_stations_in_Thailand&oldid=1369510810) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The project also uses alternative romanizations from that list. The project matched codes and added language-specific labels and aliases.
+
+Run `node scripts/station-directory.mjs` for an optional spelling comparison. `npm run test:official` calls every station in eight languages on both transports and verifies the original names. The build never downloads language data at runtime.
+
+## SRT operating plan
 
 The first build downloads the [Ministry of Transport export](https://datagov.mot.go.th/en/dataset/after32/resource/da06de08-1c8d-4ecd-88f1-67652f65cb95). The 26 December 2026 import has 491 distinct train IDs, 648 station codes and 21,841 rows. These are planned movements. Check passenger service, dates and seats with [SRT](https://dticket.railway.co.th/).
 
@@ -41,7 +66,7 @@ Use `nextOffset` until it is null. Preserve punctuation in IDs such as `501(2)`,
 All 491 IDs are available for detail lookup. The numbering convention cannot confirm passenger access at individual stops. The plan records `verifiedForDate: false` and `passengerServiceConfirmed: false`. The origin's day label is informational. The weekend filter for 997 and 998 comes from the reference timetable.
 
 - `dataset` defaults to `auto`. It prefers the official plan. A reference-only station such as Vientiane switches the entire journey to the selected-stop reference. Train 133 ends at Nong Khai in the plan. Its reference entry continues to Vientiane. Use `official` or `reference` to pin the source. The response identifies the dataset.
-- Use `SRT:` for exact source codes. Local DMK means Don Mueang, while SRT:DMK identifies Dong Maku. BSJ is Bang Sue Junction. KTA is a reference ID for Krung Thep Aphiwat. They are separate stations. Untranslated stations keep the original name with `nameFallback: true`.
+- Use `SRT:` for exact source codes. Local DMK means Don Mueang, while SRT:DMK identifies Dong Maku. BSJ is Bang Sue Junction. KTA is a reference ID for Krung Thep Aphiwat. They are separate stations. Unknown future stations keep the original name with `nameFallback: true`.
 - Times in the plan retain seconds and explicit day offsets, including day 2. An initial departure marked `No stop` is treated as an origin. Intermediate passes are hidden unless requested and cannot be used for boarding or transfers. The last departure placeholder is discarded.
 - Identical visits collapse. Later returns to the same station are retained. A backward jump in absolute time splits a train into separate sections. IDs 721 and 722 each have two. Without a section argument, a multi-section result contains `sections` instead of a through itinerary.
 

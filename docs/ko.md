@@ -9,7 +9,11 @@ npm ci
 npm run build
 ```
 
-stdio 및 Streamable HTTP를 지원합니다. 한국어로 연결하려면 `/mcp?lang=ko`를 사용하세요. [EdgeOne · v0.5.0](../README.md#streamable-http)
+stdio 및 Streamable HTTP를 지원합니다. 한국어로 연결하려면 `/mcp?lang=ko`를 사용하세요. [EdgeOne · v0.6.0](../README.md#streamable-http)
+
+## search_stations
+
+648개 지점을 8개 언어로 검색할 수 있습니다. `search_stations`에 `{"query":"กาญจนบุรี","lang":"ko"}`를 입력하면 깐짜나부리(KCB)가 나옵니다. 같은 이름은 `SRT:KCB`처럼 코드로 구분하세요. 한국어, 일본어, 중국어 이름에는 자체 음역이 포함됩니다. 영어, 인도네시아어, 베트남어에는 로마자 역명을 사용합니다.
 
 ## list_official_trains
 
