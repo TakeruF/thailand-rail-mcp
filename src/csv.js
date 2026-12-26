@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { names, sequence, langs } from './timetable.js'
 export const catalog = 'https://datagov.mot.go.th/en/dataset/after32'
-function rows(text) {
+export function rows(text) {
   const out = []
   let row = [],
     field = '',
