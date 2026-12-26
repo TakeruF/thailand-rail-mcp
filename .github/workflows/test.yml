@@ -27,7 +27,9 @@ jobs:
         run: |
           npm run check
           SERVER_ENTRY=dist/server.mjs node --test test/stdio.test.js
-      - name: Inspect SRT data without importing it
+      - name: Profile the official timetable before import
         if: matrix.node == 22 && github.event_name != 'pull_request'
         continue-on-error: true
-        run: node check-timetable.mjs --official
+        run: |
+          curl --fail --silent --show-error --max-filesize 26214400 --max-time 80 --retry 2 --retry-all-errors --output "$RUNNER_TEMP/srt.csv" https://datagov.mot.go.th/datastore/dump/da06de08-1c8d-4ecd-88f1-67652f65cb95
+          node scripts/profile.mjs "$RUNNER_TEMP/srt.csv"

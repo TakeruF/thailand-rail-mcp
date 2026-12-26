@@ -37,7 +37,7 @@ function clock(value) {
 export function importCsv(path) {
   return parseCsv(readFileSync(path, 'utf8'))
 }
-function columns(text) {
+export function columns(text) {
   const [headers, ...data] = rows(text.replace(/^\uFEFF/, ''))
   const col = (...keys) => {
     const index = headers?.findIndex((s) => keys.includes(s.toLowerCase()))
