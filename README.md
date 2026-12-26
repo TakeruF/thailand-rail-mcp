@@ -77,7 +77,7 @@ The reference set covers 30 trains at 44 selected stations including Pattaya, Ub
 
 ## Local CSV
 
-Set SRT_CSV in the server environment to an absolute path. This **replaces** the built-in dataset. File paths cannot be supplied through MCP. The importer targets columns from the [SRT data dictionary](https://datagov.mot.go.th/en/dataset/after32/resource/da06de08-1c8d-4ecd-88f1-67652f65cb95). The upstream CSV download has not been verified. Prepare the data before importing.
+Set SRT_CSV in the server environment to an absolute path. This **replaces** the built-in dataset. File paths cannot be supplied through MCP. The importer targets columns from the [SRT data dictionary](https://datagov.mot.go.th/en/dataset/after32/resource/da06de08-1c8d-4ecd-88f1-67652f65cb95). The official check tries SRT first, then the Ministry of Transport [catalog export](https://datagov.mot.go.th/datastore/dump/da06de08-1c8d-4ecd-88f1-67652f65cb95) for the same resource if download or validation fails. The mirror may be older. The report records failures separately and never installs either file. Prepare the data before importing.
 
 - Use UTF-8, comma separators, a header and quoted fields for embedded commas. Train and station columns accept หมายเลขขบวนรถ and สถานี or train_no and station. Use arrival_time and departure_time in HH:mm or HH:mm:ss. Seconds are discarded.
 - Select one valid passenger timetable per train number. Keep passenger calls only, in route order, without repeated stations. Provide departure at origin and arrival at destination. A decreasing clock advances one day.

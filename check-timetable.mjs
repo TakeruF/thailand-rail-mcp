@@ -31,24 +31,56 @@ export function inspect(bytes) {
     catalog,
   }
 }
+// The ministry's CKAN catalog mirrors the same resource ID. A mirror may lag.
+const mirror = 'https://datagov.mot.go.th/datastore/dump/da06de08-1c8d-4ecd-88f1-67652f65cb95'
+
+async function download(url, request) {
+  const r = await request(url, { signal: AbortSignal.timeout(20000), redirect: 'error' })
+  if (!r.ok) {
+    await r.body?.cancel()
+    throw Error('HTTP ' + r.status)
+  }
+  let size = 0
+  const parts = []
+  for await (const chunk of r.body) {
+    size += chunk.length
+    if (size > 25 * 1024 * 1024) throw Error('File exceeds 25 MiB')
+    parts.push(chunk)
+  }
+  return Buffer.concat(parts)
+}
+
+export async function inspectOfficial(request = fetch) {
+  const attempts = []
+  for (const url of [source, mirror]) {
+    let bytes
+    try {
+      bytes = await download(url, request)
+    } catch (e) {
+      attempts.push({ url, stage: 'download', error: e.cause?.code || e.message })
+      continue
+    }
+    try {
+      return { ...inspect(bytes), url, attempts }
+    } catch (e) {
+      attempts.push({
+        url,
+        stage: 'validation',
+        bytes: bytes.length,
+        error: e.message.slice(0, 120),
+      })
+    }
+  }
+  return { readable: false, verifiedForTravel: false, activated: false, catalog, attempts }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const file = process.argv[2]
     if (!file) throw Error('Pass a local CSV path or --official')
-    let bytes
-    if (file === '--official') {
-      const r = await fetch(source, { signal: AbortSignal.timeout(20000), redirect: 'error' })
-      if (!r.ok) throw Error('HTTP ' + r.status)
-      let size = 0
-      const parts = []
-      for await (const chunk of r.body) {
-        size += chunk.length
-        if (size > 25 * 1024 * 1024) throw Error('File exceeds 25 MiB')
-        parts.push(chunk)
-      }
-      bytes = Buffer.concat(parts)
-    } else bytes = await readFile(file)
-    console.log(JSON.stringify(inspect(bytes), null, 2))
+    const report = file === '--official' ? await inspectOfficial() : inspect(await readFile(file))
+    console.log(JSON.stringify(report, null, 2))
+    if (!report.readable) process.exitCode = 1
   } catch (e) {
     console.error(JSON.stringify({ error: e.cause?.code || e.message, catalog, activated: false }))
     process.exitCode = 1

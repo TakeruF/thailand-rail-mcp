@@ -27,7 +27,7 @@ test('overnight arrival cannot masquerade as a same-day return', () => {
   assert.ok(extended.count > 0)
   assert.ok(extended.results.every((x) => x.stayMinutes > 1440))
 })
-import { inspect } from '../check-timetable.mjs'
+import { inspect, inspectOfficial } from '../check-timetable.mjs'
 test('import checks do not promote an arbitrary file to an official timetable', () => {
   const r = inspect(
     Buffer.from('train_no,station,arrival_time,departure_time\n7,KTA,,08:00\n7,CNX,17:00,'),
@@ -36,4 +36,32 @@ test('import checks do not promote an arbitrary file to an official timetable', 
   assert.equal(r.activated, false)
   assert.throws(() => inspect(Buffer.from('<html>error</html>')), /HTML/)
   assert.throws(() => inspect(Buffer.from('PK')), /ZIP/)
+})
+
+test('CSV checks use a ministry mirror after an outage and never activate it', async () => {
+  const report = await inspectOfficial(async (url, init) => {
+    assert.equal(init.redirect, 'error')
+    if (new URL(url).hostname === 'gdc.railway.co.th') throw Error('timeout')
+    return new Response(
+      '_id,train_no,station,arrival_time,departure_time\n1,7,KTA,,08:00\n2,7,CNX,17:00,',
+    )
+  })
+  assert.equal(report.attempts[0].stage, 'download')
+  assert.equal(new URL(report.url).hostname, 'datagov.mot.go.th')
+  assert.equal(report.readable, true)
+  assert.equal(report.activated, false)
+  assert.equal(report.verifiedForTravel, false)
+})
+test('upstream errors and invalid content stay distinct', async () => {
+  const report = await inspectOfficial(async (url) =>
+    url.includes('gdc.railway')
+      ? new Response(null, { status: 503 })
+      : new Response('<html>unavailable</html>'),
+  )
+  assert.deepEqual(
+    report.attempts.map((a) => a.stage),
+    ['download', 'validation'],
+  )
+  assert.equal(report.readable, false)
+  assert.equal(report.activated, false)
 })
